@@ -1,0 +1,10 @@
+/* Export and import of files. Everything else comes from styles.css. */
+
+/* In a row of filters the export button stands at the right end. */
+.filters .export-button { margin-left: auto; }
+
+/* The import form of the admin panel and its result. */
+.import-card input[type="file"] { padding: 5px; }
+.import-card h3 { margin-top: 18px; }
+.import-results { max-height: 420px; overflow-y: auto; }
+.import-results td:last-child { min-width: 220px; }
