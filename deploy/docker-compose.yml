@@ -1,0 +1,91 @@
+# The demo on a shared server.
+#
+# Isolation: its own Compose project and networks, no volumes, no host paths, no Docker socket.
+# The app and the database sit on an internal network with no route to the server or the
+# internet; only the small edge proxy touches both sides. Every container runs as a non-root
+# user with a read-only filesystem and limits on CPU, memory and processes, so the demo cannot
+# reach its neighbours or starve them.
+#
+# On demand: "restart: no" means nothing starts by itself, even after a reboot. The database
+# lives in memory, so stopping the demo leaves no data on disk and each start is a fresh demo.
+#
+# Use deploy/demo.sh instead of running this file by hand.
+name: ums-project
+
+x-hardening: &hardening
+  restart: "no"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options:
+      max-size: "5m"
+      max-file: "2"
+
+services:
+  edge:
+    <<: *hardening
+    image: caddy:2.11.4-alpine
+    container_name: ums-project-edge
+    user: "65534:65534"
+    command: ["caddy", "reverse-proxy", "--from", ":8080", "--to", "app:8080"]
+    cap_add: [NET_BIND_SERVICE]  # the caddy binary refuses to start without it; it only binds 8080
+    tmpfs:
+      - /data:uid=65534,gid=65534,mode=0700,size=1m
+      - /config:uid=65534,gid=65534,mode=0700,size=1m
+    depends_on: [app]
+    networks: [public, private]
+    ports:
+      - "${UMS_PORT:?set it in .env}:8080"
+    cpus: 0.25
+    mem_limit: 96m
+    pids_limit: 64
+
+  app:
+    <<: *hardening
+    build: .
+    image: ums-project:latest
+    container_name: ums-project-app
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://ums:${DB_PASSWORD:?set it in .env}@db:5432/ums?sslmode=disable
+      ADDR: ":8080"
+      UMS_DEMO: "1"
+      UMS_WSP_DIR: /wsp
+    networks: [private]
+    cpus: 0.5
+    mem_limit: 128m
+    pids_limit: 64
+
+  db:
+    <<: *hardening
+    image: postgres:16-alpine
+    container_name: ums-project-db
+    user: "70:70"
+    command: ["postgres", "-c", "shared_buffers=32MB", "-c", "max_connections=30",
+              "-c", "max_wal_size=64MB", "-c", "min_wal_size=32MB"]
+    environment:
+      POSTGRES_DB: ums
+      POSTGRES_USER: ums
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set it in .env}
+    tmpfs:
+      - /var/lib/postgresql/data:uid=70,gid=70,mode=0700,size=160m
+      - /run/postgresql:uid=70,gid=70,mode=0775,size=1m
+      - /tmp:uid=70,gid=70,mode=1777,size=8m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ums -d ums"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    networks: [private]
+    cpus: 0.5
+    mem_limit: 320m
+    pids_limit: 128
+
+networks:
+  public:
+  private:
+    internal: true

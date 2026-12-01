@@ -1,0 +1,6 @@
+/project-ums
+/data/wsp/
+/bin/
+*.out
+.DS_Store
+/deploy/build/

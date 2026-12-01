@@ -1,0 +1,23 @@
+# PostgreSQL for local development. Credentials are for this computer only.
+#   docker compose up -d db
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: project-ums-db
+    environment:
+      POSTGRES_DB: project_ums
+      POSTGRES_USER: ums
+      POSTGRES_PASSWORD: ums
+    ports:
+      - "5435:5432"
+    volumes:
+      - project-ums-pgdata:/var/lib/postgresql/data
+      - ./db-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ums -d project_ums"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  project-ums-pgdata:
