@@ -1,0 +1,22 @@
+/* The med center page, in the look of styles.css. */
+
+.med-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin-bottom: 18px; }
+.med-cards .card {
+  display: flex; flex-direction: column; gap: 6px; margin-bottom: 0;
+  transition: transform var(--normal) var(--spring), box-shadow var(--normal) var(--ease);
+}
+.med-cards .card:hover { transform: translateY(-3px); box-shadow: var(--shadow-2); }
+.med-cards .card h3, .med-cards .card p { margin: 0; }
+.med-cards .card .button { align-self: flex-start; margin-top: auto; }
+.med-cards .card.med-chosen { box-shadow: 0 0 0 2px var(--blue), var(--shadow-2); }
+.med-who { display: flex; align-items: center; gap: 10px; margin-bottom: 2px; }
+
+.med-days { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.med-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin-bottom: 14px; }
+.med-days .button, .med-slots .button { border-radius: 12px; font-variant-numeric: tabular-nums; }
+.med-days .button[aria-pressed="true"], .med-slots .button[aria-pressed="true"] {
+  background: var(--blue); color: #fff; transform: scale(1.04);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--blue) 35%, transparent);
+}
+.med-slot-taken { text-decoration: line-through; }
+.med-slot-mine { box-shadow: inset 0 0 0 1.5px var(--blue); }
