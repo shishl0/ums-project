@@ -1,0 +1,34 @@
+/* Notifications and the check-in by the student, in the look of styles.css. */
+
+.notification-summary { align-items: center; }
+.notification-list { padding-top: 4px; padding-bottom: 4px; }
+.notification-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.notification p { margin: 4px 0; overflow-wrap: anywhere; }
+.notification.unread p { font-weight: 600; }
+.notification-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.notification-actions:empty { display: none; }
+.badge-unread, .badge-notify-complaint { background: var(--blue-soft); color: var(--blue-text); }
+.badge-notify-retake, .badge-notify-attendance { background: var(--orange-soft); color: var(--orange-text); }
+.badge-notify-checkin { background: var(--green-soft); color: var(--green-text); }
+
+.checkin-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 18px; }
+.checkin-card {
+  position: relative; overflow: hidden; margin-bottom: 0;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--green) 16%, var(--surface)) 0%, var(--surface) 62%);
+  box-shadow: var(--shadow-2);
+}
+.checkin-card::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--green); }
+.checkin-form, .checkin-open-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.checkin-form label, .checkin-open-form label { margin-bottom: 0; }
+.checkin-form input {
+  width: 6.4em; padding: 10px 6px 10px 14px;
+  font: 600 1.6rem/1 var(--font-rounded); letter-spacing: 0.32em; text-align: center; font-variant-numeric: tabular-nums;
+}
+.checkin-open-form input { width: 7em; }
+.checkin-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px; }
+.checkin-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.checkin-big-code {
+  margin: 4px 0 8px; color: var(--blue);
+  font: 700 4rem/1 var(--font-rounded); letter-spacing: 0.18em; font-variant-numeric: tabular-nums;
+  animation: pop 640ms var(--spring) both;
+}
